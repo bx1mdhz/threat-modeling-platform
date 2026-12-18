@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block content %}
+<h2>Data flows</h2>{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if unencrypted %}<p class="error">⚠️ {{ unencrypted|length }} confidential/restricted flow(s) are NOT encrypted.</p>{% endif %}
+<form method="get"><div class="row"><input type="text" name="q" value="{{ args.get('q','') }}" placeholder="Search flows"><button>Search</button></div></form>
+<table><tr><th>Flow</th><th>Project</th><th>From → To</th><th>Protocol</th><th>Data</th><th>Encrypted</th><th>Boundary</th><th></th></tr>
+{% for f in items %}<tr><td>{{ f.name }}</td><td>{{ f.project_name }}</td><td>{{ f.source_name or '?' }} → {{ f.dest_name or '?' }}</td><td>{{ f.protocol }}</td><td>{{ f.data_class }}</td><td class="{{ 'pass' if f.encrypted else 'fail' }}">{{ 'yes' if f.encrypted else 'NO' }}</td><td>{{ f.boundary_name or '-' }}</td>
+<td><form method="post" action="{{ url_for('flow_delete', flow_id=f.id) }}"><button class="danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="8">No flows.</td></tr>{% endfor %}</table>
+<div class="card"><h2>Add data flow</h2><form method="post">
+<label>Project <select name="project_id">{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>Name <input type="text" name="name" required></label>
+<label>Source asset <select name="source_asset_id"><option value="">—</option>{% for a in assets %}<option value="{{ a.id }}">{{ a.project_name }} / {{ a.name }}</option>{% endfor %}</select></label>
+<label>Destination asset <select name="dest_asset_id"><option value="">—</option>{% for a in assets %}<option value="{{ a.id }}">{{ a.project_name }} / {{ a.name }}</option>{% endfor %}</select></label>
+<label>Crosses trust boundary <select name="boundary_id"><option value="">—</option>{% for b in boundaries %}<option value="{{ b.id }}">{{ b.project_name }} / {{ b.name }}</option>{% endfor %}</select></label>
+<label>Protocol <input type="text" name="protocol" placeholder="HTTPS"></label>
+<label>Data class <select name="data_class">{% for d in data_classes %}<option>{{ d }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="encrypted"> Encrypted</label>
+<label>Description <input type="text" name="description"></label>
+<button>Add flow</button></form></div>
+{% endblock %}

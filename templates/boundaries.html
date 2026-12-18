@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<h2>Trust boundaries</h2>{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<p class="sub">A trust boundary is where data moves from a less trusted zone to a more trusted zone (for example internet → your server). Threats love boundaries — check every flow that crosses one.</p>
+<table><tr><th>Boundary</th><th>Project</th><th>Description</th><th></th></tr>
+{% for b in items %}<tr><td>{{ b.name }}</td><td>{{ b.project_name }}</td><td>{{ b.description }}</td>
+<td><form method="post" action="{{ url_for('boundary_delete', boundary_id=b.id) }}"><button class="danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="4">No boundaries.</td></tr>{% endfor %}</table>
+<div class="card"><h2>Add trust boundary</h2><form method="post">
+<label>Project <select name="project_id">{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>Name <input type="text" name="name" required></label>
+<label>Description <input type="text" name="description"></label>
+<button>Add boundary</button></form></div>
+{% endblock %}

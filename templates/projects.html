@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}
+<h2>Projects (systems)</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="get"><div class="row"><input type="text" name="q" value="{{ args.get('q','') }}" placeholder="Search projects"><button>Search</button></div></form>
+<table><tr><th>Project</th><th>Methodology</th><th>Status</th><th>Owner</th><th>Assets</th><th>Threats</th></tr>
+{% for p in items %}<tr><td><a href="{{ url_for('project_detail', project_id=p.id) }}">{{ p.name }}</a><br><span class="sub">{{ p.description }}</span></td><td>{{ p.methodology }}</td><td>{{ p.status }}</td><td>{{ p.owner }}</td><td>{{ p.asset_count }}</td><td>{{ p.threat_count }}</td></tr>{% else %}<tr><td colspan="6">No projects yet.</td></tr>{% endfor %}</table>
+<div class="card"><h2>Add project</h2><form method="post">
+<label>Name <input type="text" name="name" required></label>
+<label>Description <input type="text" name="description"></label>
+<label>Owner <input type="text" name="owner"></label>
+<label>Methodology <select name="methodology">{% for m in methodologies %}<option>{{ m }}</option>{% endfor %}</select></label>
+<label>Status <select name="status">{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select></label>
+<button>Add project</button></form></div>
+{% endblock %}

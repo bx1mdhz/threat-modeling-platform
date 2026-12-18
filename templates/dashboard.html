@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block content %}
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="stat"><div class="num">{{ stats.projects }}</div><div class="lbl">Projects</div></div>
+<div class="stat"><div class="num">{{ stats.assets }}</div><div class="lbl">Assets</div></div>
+<div class="stat"><div class="num">{{ stats.flows }}</div><div class="lbl">Data flows</div></div>
+<div class="stat"><div class="num">{{ stats.boundaries }}</div><div class="lbl">Trust boundaries</div></div>
+<div class="stat"><div class="num">{{ stats.open_threats }}/{{ stats.threats }}</div><div class="lbl">Open / all threats</div></div>
+<div class="stat"><div class="num">{{ stats.implemented_mitigations }}/{{ stats.mitigations }}</div><div class="lbl">Implemented / all mitigations</div></div>
+<div class="stat"><div class="num">{{ stats.unmitigated_open }}</div><div class="lbl">Open threats, no mitigation</div></div>
+<div class="stat"><div class="num">{{ stats.unencrypted_sensitive_flows }}</div><div class="lbl">Unencrypted sensitive flows</div></div>
+</div>
+{% if stats.uncovered_stride %}<p class="error">⚠️ STRIDE categories with no threat yet: {{ stats.uncovered_stride|join(', ') }} — check if you missed a threat type.</p>{% endif %}
+<div class="card"><h2>STRIDE coverage</h2>
+{% for key, count in stats.stride_coverage.items() %}
+<div class="bar-row"><span class="bar-label">{{ key }}</span><div class="bar-track"><div class="bar-fill" style="width: {{ (count * 100 / stats.threats)|round if stats.threats else 0 }}%"></div></div><span class="bar-value">{{ count }}</span></div>
+<p class="sub">{{ stride_labels[key] }}</p>{% endfor %}</div>
+<div class="card"><h2>Open threats by level</h2>
+{% for level, count in stats.by_level.items() %}<span class="tag sev-{{ level }}">{{ level }}: {{ count }}</span>{% endfor %}
+<p class="sub">After mitigations (residual): {% for level, count in stats.by_residual_level.items() %}<span class="tag sev-{{ level }}">{{ level }}: {{ count }}</span>{% endfor %}</p>
+{% if stats.avg_dread %}<p>Average DREAD score: <strong>{{ stats.avg_dread }}</strong> / 10</p>{% endif %}</div>
+<div class="card"><h2>Heatmap — open threats (likelihood × impact)</h2>
+<table class="heatmap"><tr><th>L \ I</th>{% for i in range(1,6) %}<th>{{ i }}</th>{% endfor %}</tr>
+{% for row in stats.heatmap %}<tr><th>{{ row.likelihood }}</th>{% for cell in row.cells %}<td class="heat-{{ cell.level }}">{{ cell.count or '' }}</td>{% endfor %}</tr>{% endfor %}</table>
+<h2>Residual heatmap (after mitigations)</h2>
+<table class="heatmap"><tr><th>L \ I</th>{% for i in range(1,6) %}<th>{{ i }}</th>{% endfor %}</tr>
+{% for row in stats.residual_heatmap %}<tr><th>{{ row.likelihood }}</th>{% for cell in row.cells %}<td class="heat-{{ cell.level }}">{{ cell.count or '' }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+<div class="card"><h2>Top open threats</h2>
+{% for t in stats.top_threats %}<p><a href="{{ url_for('threat_detail', threat_id=t.id) }}">{{ t.title }}</a> <span class="sev-{{ t.inherent_level }}">{{ t.inherent_score }} {{ t.inherent_level }}</span> <span class="sub">({{ t.stride }}, {{ t.project_name }})</span></p>{% else %}<p class="sub">No threats yet — load the DEMO data or add a project.</p>{% endfor %}</div>
+{% if overdue_mitigations %}<div class="card"><h2>⏰ Overdue mitigations</h2>{% for m in overdue_mitigations %}<p class="fail">{{ m.name }} — due {{ m.due_date }} ({{ m.owner or 'no owner' }})</p>{% endfor %}</div>{% endif %}
+{% if overdue_reviews %}<div class="card"><h2>⏰ Overdue threat reviews</h2>{% for t in overdue_reviews %}<p class="fail"><a href="{{ url_for('threat_detail', threat_id=t.id) }}">{{ t.title }}</a> — review was {{ t.review_date }}</p>{% endfor %}</div>{% endif %}
+<div class="card"><h2>Recent history</h2>
+{% for row in audit %}<p class="sub">{{ row.created_at }} — {{ row.action }} {{ row.detail }}</p>{% else %}<p class="sub">Nothing yet.</p>{% endfor %}</div>
+{% endblock %}

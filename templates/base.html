@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threat Modeling Platform</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main>
+<h1>🎯 Threat Modeling <small>Platform</small></h1>
+<nav class="row">
+<a class="btn" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="btn" href="{{ url_for('project_list') }}">Projects</a>
+<a class="btn" href="{{ url_for('asset_list') }}">Assets</a>
+<a class="btn" href="{{ url_for('flow_list') }}">Data flows</a>
+<a class="btn" href="{{ url_for('boundary_list') }}">Trust boundaries</a>
+<a class="btn" href="{{ url_for('threat_list') }}">Threats</a>
+<a class="btn" href="{{ url_for('mitigation_list') }}">Mitigations</a>
+<a class="btn" href="{{ url_for('history_page') }}">History</a>
+<a class="btn" href="{{ url_for('reports_page') }}">Reports</a>
+<form method="post" action="{{ url_for('load_demo') }}" style="display:inline"><button type="submit">Load DEMO data</button></form>
+</nav>
+<p class="warning">⚠️ <strong>Your own systems only.</strong> Model systems you own or are authorised to model. This tool only records data <strong>you enter yourself</strong> — it never scans, connects to, or attacks any system, and works fully offline. Threats use STRIDE + likelihood × impact (1–5); demo data is invented and labelled DEMO.</p>
+{% block content %}{% endblock %}
+<div class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature"><p>BY: KADIM Mohamed</p></div>
+</main></body></html>

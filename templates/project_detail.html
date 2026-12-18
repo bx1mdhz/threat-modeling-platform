@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<h2>{{ project.name }}</h2>
+<p class="sub">{{ project.methodology }} · {{ project.status }} · owner {{ project.owner or '-' }}</p>
+<p>{{ project.description }}</p>
+<form method="post" action="{{ url_for('project_status', project_id=project.id) }}" class="inline">
+<select name="status">{% for s in statuses %}<option {% if s == project.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button>Set status</button></form>
+<a class="btn" href="{{ url_for('report_markdown', project_id=project.id) }}">Download Markdown report</a>
+<form method="post" action="{{ url_for('project_delete', project_id=project.id) }}" class="inline"><button class="danger">Delete project</button></form>
+{% if uncovered %}<p class="error">⚠️ No threat yet for STRIDE: {{ uncovered|join(', ') }}</p>{% endif %}
+<div class="card"><h2>STRIDE coverage</h2>{% for key, count in coverage.items() %}<span class="tag">{{ key }}: {{ count }}</span>{% endfor %}</div>
+<div class="card"><h2>Assets ({{ assets|length }})</h2>
+<table><tr><th>Name</th><th>Type</th><th>Criticality</th><th>Description</th></tr>
+{% for a in assets %}<tr><td>{{ a.name }}</td><td>{{ a.asset_type }}</td><td>{{ a.criticality }}</td><td>{{ a.description }}</td></tr>{% else %}<tr><td colspan="4">No assets.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Trust boundaries ({{ boundaries|length }})</h2>
+{% for b in boundaries %}<p><strong>{{ b.name }}</strong> — {{ b.description }}</p>{% else %}<p class="sub">None.</p>{% endfor %}</div>
+<div class="card"><h2>Data flows ({{ flows|length }})</h2>
+<table><tr><th>Flow</th><th>From → To</th><th>Protocol</th><th>Data</th><th>Encrypted</th><th>Boundary</th></tr>
+{% for f in flows %}<tr><td>{{ f.name }}</td><td>{{ f.source_name or '?' }} → {{ f.dest_name or '?' }}</td><td>{{ f.protocol }}</td><td>{{ f.data_class }}</td><td class="{{ 'pass' if f.encrypted else 'fail' }}">{{ 'yes' if f.encrypted else 'NO' }}</td><td>{{ f.boundary_name or '-' }}</td></tr>{% else %}<tr><td colspan="6">No flows.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Threats ({{ threats|length }})</h2>
+<table><tr><th>Threat</th><th>STRIDE</th><th>Score</th><th>Residual</th><th>Status</th></tr>
+{% for t in threats %}<tr><td><a href="{{ url_for('threat_detail', threat_id=t.id) }}">{{ t.title }}</a></td><td>{{ t.stride }}</td><td class="sev-{{ t.inherent_level }}">{{ t.inherent_score }} {{ t.inherent_level }}</td><td class="sev-{{ t.residual_level }}">{{ t.residual_score }} {{ t.residual_level }}</td><td>{{ t.status }}</td></tr>{% else %}<tr><td colspan="5">No threats.</td></tr>{% endfor %}</table></div>
+{% endblock %}

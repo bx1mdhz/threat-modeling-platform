@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block content %}
+<h2>{{ threat.title }}</h2>
+<p class="sub">{{ threat.project_name }} · {{ stride_label }} · status {{ threat.status }} · owner {{ threat.owner or '-' }}{% if threat.asset_name %} · asset {{ threat.asset_name }}{% endif %}{% if threat.flow_name %} · flow {{ threat.flow_name }}{% endif %}</p>
+<p>{{ threat.description }}</p>
+<div class="grid">
+<div class="stat"><div class="num sev-{{ item.inherent_level }}">{{ item.inherent_score }}</div><div class="lbl">Score {{ item.inherent_level }} ({{ threat.likelihood }}×{{ threat.impact }})</div></div>
+<div class="stat"><div class="num sev-{{ item.residual_level }}">{{ item.residual_score }}</div><div class="lbl">Residual {{ item.residual_level }} ({{ threat.residual_likelihood }}×{{ threat.residual_impact }}, −{{ item.reduction_pct }}%)</div></div>
+<div class="stat"><div class="num">{{ item.dread_score if item.dread_score is not none else '-' }}</div><div class="lbl">DREAD {{ item.dread_level or 'not scored' }}</div></div>
+</div>
+<div class="card"><h2>Status workflow</h2>
+<form method="post" action="{{ url_for('threat_status', threat_id=threat.id) }}">
+<select name="status">{% for s in allowed %}<option>{{ s }}</option>{% endfor %}</select><button>Move threat</button>
+<span class="sub">from {{ threat.status }}</span></form>
+<form method="post" action="{{ url_for('threat_residual', threat_id=threat.id) }}">
+<label>Residual likelihood <input type="number" name="residual_likelihood" min="1" max="5" value="{{ threat.residual_likelihood }}"></label>
+<label>Residual impact <input type="number" name="residual_impact" min="1" max="5" value="{{ threat.residual_impact }}"></label>
+<button>Update residual risk</button></form>
+<form method="post" action="{{ url_for('threat_delete', threat_id=threat.id) }}"><button class="danger">Delete threat</button></form></div>
+<div class="card"><h2>Mitigations ({{ linked|length }})</h2>
+{% for m in linked %}<p><strong>{{ m.name }}</strong> <span class="sub">({{ m.mitigation_type }}, {{ m.status }}, effectiveness {{ m.effectiveness }}{% if m.overdue %}, <span class="fail">overdue</span>{% endif %})</span>
+<form method="post" action="{{ url_for('threat_unlink', threat_id=threat.id, mitigation_id=m.id) }}" class="inline"><button>Unlink</button></form></p>
+{% else %}<p class="fail">No mitigation linked yet.</p>{% endfor %}
+<form method="post" action="{{ url_for('threat_link', threat_id=threat.id) }}">
+<select name="mitigation_id">{% for m in all_mitigations %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select>
+<button>Link mitigation</button></form></div>
+<div class="card"><h2>Attack tree</h2>
+<p class="sub">{{ tree_stats.nodes }} nodes · {{ tree_stats.leaves }} leaves · {{ tree_stats.and_nodes }} AND · {{ tree_stats.or_nodes }} OR · depth {{ tree_stats.max_depth }}</p>
+{% for depth, node in tree %}<p style="margin-left: {{ depth * 1.5 }}rem">- [{{ node.node_type|upper }}] {{ node.label }}
+<form method="post" action="{{ url_for('threat_delete_node', threat_id=threat.id, node_id=node.id) }}" class="inline"><button>Delete</button></form></p>
+{% else %}<p class="sub">No attack tree yet. Start with a GOAL node.</p>{% endfor %}
+<form method="post" action="{{ url_for('threat_add_node', threat_id=threat.id) }}">
+<label>Label <input type="text" name="label" required></label>
+<label>Type <select name="node_type">{% for t in node_types %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Parent <select name="parent_id"><option value="">— (goal / root)</option>{% for n in nodes %}<option value="{{ n.id }}">[{{ n.node_type }}] {{ n.label }}</option>{% endfor %}</select></label>
+<button>Add node</button></form></div>
+{% endblock %}

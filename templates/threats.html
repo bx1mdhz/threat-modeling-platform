@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block content %}
+<h2>Threats</h2>{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="get"><div class="row">
+<input type="text" name="q" value="{{ args.get('q','') }}" placeholder="Search threats">
+<select name="stride"><option value="">All STRIDE</option>{% for s in strides %}<option {% if args.get('stride')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<select name="status"><option value="">All statuses</option>{% for s in statuses %}<option {% if args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<select name="level"><option value="">All levels</option>{% for l in levels %}<option {% if args.get('level')==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<button>Filter</button></div></form>
+<table><tr><th>Threat</th><th>STRIDE</th><th>Score</th><th>Residual</th><th>DREAD</th><th>Status</th><th>Owner</th></tr>
+{% for t in items %}<tr><td><a href="{{ url_for('threat_detail', threat_id=t.id) }}">{{ t.title }}</a><br><span class="sub">{{ t.project_name }}{% if t.overdue_review %} · <span class="fail">review overdue</span>{% endif %}</span></td><td>{{ t.stride }}</td><td class="sev-{{ t.inherent_level }}">{{ t.inherent_score }} {{ t.inherent_level }}</td><td class="sev-{{ t.residual_level }}">{{ t.residual_score }} {{ t.residual_level }}</td><td>{{ t.dread_score if t.dread_score is not none else '-' }}</td><td>{{ t.status }}</td><td>{{ t.owner }}</td></tr>{% else %}<tr><td colspan="7">No threats match.</td></tr>{% endfor %}</table>
+<div class="card"><h2>Add threat</h2><form method="post">
+<label>Project <select name="project_id">{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>Title <input type="text" name="title" required></label>
+<label>STRIDE <select name="stride">{% for s in strides %}<option>{{ s }}</option>{% endfor %}</select></label>
+<label>Description <input type="text" name="description"></label>
+<label>Asset <select name="asset_id"><option value="">—</option>{% for a in assets %}<option value="{{ a.id }}">{{ a.project_name }} / {{ a.name }}</option>{% endfor %}</select></label>
+<label>Data flow <select name="flow_id"><option value="">—</option>{% for f in flows %}<option value="{{ f.id }}">{{ f.project_name }} / {{ f.name }}</option>{% endfor %}</select></label>
+<label>Likelihood (1–5) <input type="number" name="likelihood" min="1" max="5" value="3"></label>
+<label>Impact (1–5) <input type="number" name="impact" min="1" max="5" value="3"></label>
+<label>Residual likelihood <input type="number" name="residual_likelihood" min="1" max="5"></label>
+<label>Residual impact <input type="number" name="residual_impact" min="1" max="5"></label>
+<p class="sub">Optional DREAD (all five, 1–10): Damage, Reproducibility, Exploitability, Affected users, Discoverability</p>
+<div class="row">{% for field in ['dread_damage','dread_repro','dread_exploit','dread_users','dread_discover'] %}<input type="number" name="{{ field }}" min="1" max="10" placeholder="{{ field[6:] }}">{% endfor %}</div>
+<label>Status <select name="status">{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select></label>
+<label>Owner <input type="text" name="owner"></label>
+<label>Review date <input type="date" name="review_date"></label>
+<button>Add threat</button></form></div>
+{% endblock %}

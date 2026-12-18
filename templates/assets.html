@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}
+<h2>Assets</h2>{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="get"><div class="row"><input type="text" name="q" value="{{ args.get('q','') }}" placeholder="Search assets"><button>Search</button></div></form>
+<table><tr><th>Asset</th><th>Project</th><th>Type</th><th>Criticality</th><th></th></tr>
+{% for a in items %}<tr><td>{{ a.name }}<br><span class="sub">{{ a.description }}</span></td><td>{{ a.project_name }}</td><td>{{ a.asset_type }}</td><td>{{ a.criticality }}</td>
+<td><form method="post" action="{{ url_for('asset_delete', asset_id=a.id) }}"><button class="danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="5">No assets.</td></tr>{% endfor %}</table>
+<div class="card"><h2>Add asset</h2><form method="post">
+<label>Project <select name="project_id">{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>Name <input type="text" name="name" required></label>
+<label>Type <select name="asset_type">{% for t in asset_types %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Criticality <select name="criticality">{% for c in criticalities %}<option>{{ c }}</option>{% endfor %}</select></label>
+<label>Description <input type="text" name="description"></label>
+<button>Add asset</button></form></div>
+{% endblock %}
